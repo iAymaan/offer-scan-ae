@@ -38,7 +38,7 @@ async function getJSON(url,fetcher){
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),8500);
   try{
-    const r=await fetcher(url,{headers:{accept:'application/json'},signal:controller.signal,redirect:'error'});
+    const r=await fetcher(url,{headers:{accept:'application/json'},signal:controller.signal,redirect:'manual'});
     if(r.redirected||(r.url&&new URL(r.url).origin!==new URL(url).origin))throw Error('unexpected redirect');
     if(!r.ok)throw Error('HTTP '+r.status);
     const type=r.headers.get('content-type')??'';

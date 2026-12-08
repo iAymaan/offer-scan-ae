@@ -39,3 +39,16 @@ test('numeric strings and mismatched product names are not evidence',()=>{
   assert.equal(variantOffers({id:42,title:'Other',available:true,variants}, {title,url:shop.origin+listing.url},42),null);
   assert.equal(variantOffers({id:42,title,available:true,variants:[{...variants[0],compare_at_price:'69900'}]}, {title,url:shop.origin+listing.url},42)[0].savings,undefined);
 });
+test('use portable manual redirect mode and never follow retailer redirects',async()=>{
+  let requests=0;
+  const r=await searchOffers(title, async (url,init)=>{
+    assert.equal(init.redirect,'manual');
+    requests++;
+    return new Response(null,{status:302,headers:{location:'https://example.org/'}});
+  },true,'sports');
+  assert.equal(requests,2);
+  const d=await r.json();
+  assert.equal(d.offers.length,0);
+  assert.equal(d.sources[0].name,'Decathlon UAE');
+  assert.equal(d.sources[0].state,'unavailable');
+});
