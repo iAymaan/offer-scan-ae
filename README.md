@@ -1,17 +1,34 @@
 # لقطة سعر | Offer Scan UAE
-مقارنة حية بالدرهم الإماراتي في تسعة متاجر للإلكترونيات والرياضة والأثاث والأزياء. ليست مقارنة لكل المتاجر ولا سعر الشراء شامل الشحن. السعر المتغير حسب الخيار يظهر كنطاق، ومشكلات المصدر تظهر منفصلة عن عدم تطابق المنتج.
 
-المصادر: incrediDeals، Clik2Buy، SkiTeck، Shokz UAE، SER Mobile، Samsung MDS، Decathlon UAE، HomeKode، Sunglass Hut UAE. تُستخدم واجهة بحث Shopify العامة؛ يتم التأكد من عملة واجهة المتجر في كل استعلام، ولن تُعرض أسعار غير مؤكدة. قائمة المتاجر ثابتة، ولا يمكن طلب عنوان خارجي من خلال الأداة.
+قارن بالدرهم الإماراتي أسعار خيارات متاحة من متاجر مدعومة. اكتب اسم المنتج والسعة بالعربي أو الإنجليزي، مثل: «ايفون ١٨ برو ٢٥٦ جيجا». كل عرض يوضح المتجر والخيار ووقت التحقق. لا تُحسب رسوم الشحن أو كوبونات الدفع ضمن السعر.
 
-لا يعمل البحث على GitHub Pages وحدها؛ الواجهة تحتاج خادم Node.js. مسار البيانات: GET /api/search?q=... .
+Compare exact in-stock variants in AED across supported UAE storefronts. Each offer points to the checked option. Search and purchasing checklists are available in Arabic and recognize common English product names.
 
-## تشغيل محلي
-يتطلب Node.js 20 أو أحدث وأمر curl. على Windows شغّل Start-Windows.cmd، أو شغّل node local.mjs في مجلد المشروع. افتح http://127.0.0.1:8787 في المتصفح. إبق النافذة مفتوحة أثناء استخدام الأداة. لا يتطلب تثبيت حزم npm. النسخة المحلية غير متاحة للآخرين على الإنترنت.
+## تشغيل | Run locally
 
-## Store-advertised discounts
-Turn on **التخفيضات فقط** to show in-stock options whose storefront product data lists a higher reference price for that same option. The tool checks the storefront's AED currency, attaches the option ID to the product link, and omits unverified savings. A merchant reference price is not an independent record of what the item previously sold for. Coupon codes and checkout-only promotions are not covered.
+1. Install **Node.js 20+** and ensure `curl` is available.
+2. In the cloned repository, run `node local.mjs` (Windows: open `Start-Windows.cmd`).
+3. Open **http://127.0.0.1:8787**. The server listens locally only. No npm packages are required.
 
-Run the automated checks with `node --test worker.test.mjs`. The test scenarios are synthetic and are never shown to shoppers. An unresponsive retailer is labeled as unavailable.
+The web UI needs the Node.js server and does not run on GitHub Pages alone.
 
-## Coverage
-The app compares current AED listings from nine supported stores across electronics, sports, furniture and fashion accessories. Amazon.ae and Noon UAE are direct retailer search links only, not integrated price feeds. The code does not claim full UAE coverage.
+```sh
+node --test worker.test.mjs
+```
+
+## Coverage and verification
+
+- 14 storefronts across electronics, sports, home, fashion, beauty, toys and appliances. See `STORES` in `worker.mjs`. The app doesn't cover every store or category in the UAE.
+- Amazon.ae and Noon open the same search on those platforms; their prices and seller rosters are not integrated. The Dubai Mall link opens its full official directory, separately from the price comparison.
+- The API checks the storefront currency, the exact product variant, availability and price. Redirects and unverified responses do not count as price evidence. Retailer availability varies.
+- On a retailer failure, an optional verified catalog may supply offers less than 24 hours old. Each is labeled with its original verification time. A contradictory response, such as confirmed unavailability or a non-AED currency, is not treated as a source outage.
+- Generate an optional local catalog with `node refresh-catalog.mjs` from the repository folder. An optional category argument limits the refresh, for example `node refresh-catalog.mjs electronics`. If too few verified listings are returned, the script leaves the existing catalog unchanged. The generated snapshot is not part of the repository.
+
+## Discount codes and shopping tips
+
+**التخفيضات فقط** filters to variants with a higher, same-variant reference price listed by the retailer. That is not independent price history. Coupons are separate, show official terms where available, and are removed from display when outdated. Verify that the code applies to your cart at checkout. Contextual buying tips do not assert specifications or warranties for a specific listing.
+
+## API
+
+- `GET /api/search?q=...&category=...&mode=deals`: omit category for all supported storefronts and omit mode to see both offers and discounts.
+- `GET /api/coupons`: currently eligible coupon cards based on the saved verification dates, not checkout acceptance.

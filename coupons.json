@@ -1,0 +1,24 @@
+[
+  {
+    "store": "Namshi UAE",
+    "code": "FIRST",
+    "kind": "discount",
+    "scope": "first_order",
+    "headline": "خصم ٢٠٪ حتى ٧٥ درهم",
+    "terms": "أول طلب من تطبيق نمشي فقط. الحد الأدنى ١٠٠ درهم، على المنتجات المؤهلة، وبرقم هاتف موثّق من الخليج أو مصر.",
+    "source": "https://help.namshi.com/portal/en/kb/articles/namshi-first-purchase-terms-conditions-18-7-2024",
+    "checkedAt": "2026-12-08T22:03:43Z",
+    "expiresAt": null
+  },
+  {
+    "store": "Rover Island",
+    "code": "ROVER5",
+    "kind": "discount",
+    "scope": "first_order",
+    "headline": "خصم ٥٪ على أول طلب",
+    "terms": "المتجر بيعلن الكود لأول طلب. ما أعلنش في صفحة العرض عن حد أدنى أو تاريخ انتهاء؛ راجع تطبيقه عند الدفع.",
+    "source": "https://www.roverisland.com/products/cosrx-advanced-snail-96-mucin-power-essence",
+    "checkedAt": "2026-12-08T22:27:01Z",
+    "expiresAt": null
+  }
+]

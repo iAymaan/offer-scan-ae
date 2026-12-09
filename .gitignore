@@ -1,0 +1,7 @@
+catalog.json
+catalog.new.json
+.openai/
+dist/
+node_modules/
+.env
+.env.*
