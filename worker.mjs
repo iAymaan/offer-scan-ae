@@ -8,6 +8,8 @@ export const STORES=[
   {name:'Shokz UAE',origin:'https://shokz.ae'},
   {name:'SER Mobile',origin:'https://sermobile.me'},
   {name:'Samsung MDS',origin:'https://mdsmobile.ae'},
+  {name:'iSTYLE UAE',origin:'https://istyle.ae'},
+  {name:'ECity UAE',origin:'https://ecityuae.ae'},
   {name:'Decathlon UAE',origin:'https://decathlon.ae',category:'sports'},
   {name:'HomeKode',origin:'https://homekode.com',category:'home'},
   {name:'Sunglass Hut UAE',origin:'https://ae.sunglasshut.com',category:'fashion'},
@@ -196,10 +198,67 @@ export async function searchOffers(raw,fetcher=fetch,onlyDiscounts=false,categor
   const dedup=new Map();
   for(const x of [...live,...fallback])if(!dedup.has(x.url))dedup.set(x.url,x);
   const offers=[...dedup.values()].sort((a,b)=>a.min-b.min||a.max-b.max||a.store.localeCompare(b.store));
-  return out({checkedAt,onlyDiscounts,sourceMode:fallback.length?(live.length?'mixed':'snapshot'):'live',offers,sources,advice:productAdvice(q)});
+  return out({checkedAt,onlyDiscounts,outboundQuery:q,sourceMode:fallback.length?(live.length?'mixed':'snapshot'):'live',offers,sources,advice:productAdvice(q)});
 }
-export default {async fetch(req){
+const MAX_SAVED=40;
+const categories=new Set(STORES.map(s=>s.category??'electronics'));
+function savedItem(raw){
+  if(!raw||typeof raw.query!=='string'||raw.query.length<2||raw.query.length>90||protectedTypes.test(normalize(raw.query)))return null;
+  const query=raw.query.trim();if(query.length<2||!words(normalize(query)).length)return null;
+  const category=raw.category||'';if(category&&!categories.has(category))return null;
+  const onlyDiscounts=raw.onlyDiscounts===true;
+  const kind=raw.kind;
+  if(kind==='search')return {kind,query,category,onlyDiscounts};
+  if(kind!=='offer'||typeof raw.title!=='string'||!raw.title.trim()||raw.title.length>210||
+    protectedTypes.test(raw.title)||!Number.isFinite(raw.price)||raw.price<=0||raw.price>=1000000)return null;
+  let url;try{url=new URL(raw.url);}catch{return null;}
+  const store=STORES.find(x=>x.origin===url.origin);
+  if(!store||url.protocol!=='https:'||url.username||url.password||url.hash||
+    !/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?products\/[a-z0-9][a-z0-9-]*\/?$/i.test(url.pathname)||
+    !/^\?variant=[1-9]\d*$/.test(url.search))return null;
+  const option=typeof raw.option==='string'?raw.option.slice(0,120):'';
+  return {kind,query,category,onlyDiscounts,title:raw.title,option,price:raw.price,url:url.href,store:store.name};
+}
+async function requestData(req){
+  if(!(req.headers.get('content-type')||'').toLowerCase().startsWith('application/json')||!req.body)return null;
+  const reader=req.body.getReader(),decoder=new TextDecoder();let total=0,raw='';
+  while(true){
+    const {value,done}=await reader.read();if(done)break;
+    total+=value.byteLength;if(total>2400){await reader.cancel();return null;}
+    raw+=decoder.decode(value,{stream:true});
+  }
+  try{return JSON.parse(raw+decoder.decode());}catch{return null;}
+}
+export async function memberRoute(req,db){
   const u=new URL(req.url);
+  const user=req.headers.get('oai-authenticated-user-id');
+  if(u.pathname==='/api/member/session')return req.method==='GET'?out({signedIn:Boolean(user),enabled:Boolean(db)}):out({error:'غير متاح.'},405);
+  if(!db)return out({error:'قائمة العضوية مش متاحة في النسخة دي.'},503);
+  if(!user||user.length>240)return out({error:'سجّل الدخول عشان تفتح قائمتك.'},401);
+  try{
+    if(req.method==='GET'){
+      const {results}=await db.prepare('SELECT item_key,item_json,added_at FROM member_saved WHERE owner_id=? ORDER BY added_at DESC,item_key LIMIT 40').bind(user).all();
+      return out({items:results.map(row=>({id:row.item_key,addedAt:row.added_at,...JSON.parse(row.item_json)}))});
+    }
+    if(!['POST','DELETE'].includes(req.method))return out({error:'غير متاح.'},405);
+    if(req.headers.get('origin')!==u.origin)return out({error:'افتح القائمة من الموقع نفسه.'},403);
+    const data=await requestData(req);
+    if(req.method==='DELETE'){
+      if(typeof data?.id!=='string'||data.id.length>350)return out({error:'العنصر مش معروف.'},400);
+      await db.prepare('DELETE FROM member_saved WHERE owner_id=? AND item_key=?').bind(user,data.id).run();
+      return out({ok:true});
+    }
+    const item=savedItem(data);if(!item)return out({error:'ما قدرناش نحدد العرض أو البحث.'},400);
+    const key=item.kind==='offer'?'offer:'+item.url:'search:'+JSON.stringify([normalize(item.query).toLowerCase(),item.category,item.onlyDiscounts]);
+    const now=new Date().toISOString();
+    const result=await db.prepare('INSERT INTO member_saved (owner_id,item_key,item_json,added_at) SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM member_saved WHERE owner_id=? AND item_key=?) OR (SELECT count(*) FROM member_saved WHERE owner_id=?) < ? ON CONFLICT (owner_id,item_key) DO UPDATE SET item_json=excluded.item_json, added_at=excluded.added_at').bind(user,key,JSON.stringify(item),now,user,key,user,MAX_SAVED).run();
+    if(!result.meta?.changes)return out({error:'القائمة فيها ٤٠ عنصر. احذف واحد قبل ما تحفظ غيره.'},409);
+    return out({ok:true});
+  }catch{return out({error:'تعذّر تحميل القائمة. جرّب مرة تانية.'},503);}
+}
+export default {async fetch(req,env){
+  const u=new URL(req.url);
+  if(u.pathname==='/api/member/session'||u.pathname==='/api/member/saved')return memberRoute(req,env?.DB);
   if(req.method!=='GET')return out({error:'غير متاح.'},405);
   if(u.pathname==='/api/coupons')return couponResponse();
   if(u.pathname==='/api/search')return searchOffers(u.searchParams.get('q'),fetch,u.searchParams.get('mode')==='deals',u.searchParams.get('category')||null);

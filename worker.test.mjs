@@ -175,3 +175,58 @@ test('local saved offers only accept a verified storefront and exact product var
  const rows=[row,{...row,url:shop.origin+'/cart?variant=1'},{...row,url:'https://example.org/products/offer?variant=1'},{...row,url:row.url+'&anything=1'},{...row,min:1}];
  assert.deepEqual(matchSnapshot(rows,title,false,null,[shop.name],now),[row]);
 });
+
+test('recognized UAE electronics storefronts contribute exact AED options within the request budget',async()=>{
+ const title='Apple iPhone 17 256GB';
+ const retailers=new Map([['https://istyle.ae',379901],['https://ecityuae.ae',379900]]);
+ let requests=0;
+ const response=await searchOffers('ايفون ١٧ ٢٥٦ جيجا',async(address)=>{
+  requests++;const u=new URL(address),price=retailers.get(u.origin);
+  if(u.pathname==='/cart.js')return Response.json({currency:'AED'});
+  if(u.pathname.includes('suggest'))return Response.json({resources:{results:{products:price?[{id:42,title,url:'/products/iphone-17',available:true,price:'3799.00'}]:[]}}});
+  return Response.json({id:42,title,available:true,variants:[{id:1,title:'White',available:true,price}]});
+ });
+ const result=await response.json();
+ assert.ok(requests<=48);
+ assert.equal(result.outboundQuery,'iphone 17 256gb');
+ assert.deepEqual(result.offers.map(x=>[x.store,x.min]),[['ECity UAE',3799],['iSTYLE UAE',3799.01]]);
+ assert.ok(result.offers.every(x=>x.priceSource==='live'&&new URL(x.url).searchParams.has('variant')));
+});
+
+test('guest search remains available while member mutations require verified identity and same origin',async()=>{
+ const {memberRoute}=await import('./worker.mjs');
+ const root='https://offer.example',saved=root+'/api/member/saved';
+ const disabled=await memberRoute(new Request(root+'/api/member/session'),undefined);
+ assert.deepEqual(await disabled.json(),{signedIn:false,enabled:false});
+ assert.equal((await memberRoute(new Request(saved),{})).status,401);
+ const request=(origin)=>new Request(saved,{method:'POST',headers:{origin,'content-type':'application/json','oai-authenticated-user-id':'member-a'},body:'{}'});
+ assert.equal((await memberRoute(request('https://elsewhere.example'),{})).status,403);
+ assert.equal((await memberRoute(request(root),{})).status,400);
+});
+
+test('member queries and exact offer references are private, editable and limited',async t=>{
+ let DatabaseSync;
+ try{({DatabaseSync}=await import('node:sqlite'));}catch{t.skip('SQLite integration checks use Node 22.13 or newer');return;}
+ const {readFile}=await import('node:fs/promises');
+ const {memberRoute}=await import('./worker.mjs');
+ const sqlite=new DatabaseSync(':memory:');
+ sqlite.exec(await readFile(new URL('./drizzle/0000_members_saved.sql',import.meta.url),'utf8'));
+ const db={prepare(sql){const stmt=sqlite.prepare(sql);return {bind(...args){return {all:async()=>({results:stmt.all(...args)}),run:async()=>({meta:{changes:stmt.run(...args).changes}})};}};}};
+ const root='https://offer.example',saved=root+'/api/member/saved';
+ const req=(who,method,data)=>memberRoute(new Request(saved,{method,headers:{origin:root,'content-type':'application/json','oai-authenticated-user-id':who},...(data?{body:JSON.stringify(data)}:{})}),db);
+ const search={kind:'search',query:'iphone 17 256gb',category:'electronics'};
+ const offer={...search,kind:'offer',title:'iPhone 17 256 GB',price:3799,url:'https://ecityuae.ae/products/iphone?variant=1'};
+ assert.equal((await req('a','POST',search)).status,200);
+ assert.equal((await req('a','POST',offer)).status,200);
+ assert.equal((await req('a','POST',{...offer,url:'https://example.org/products/iphone?variant=1'})).status,400);
+ let items=(await (await req('a','GET')).json()).items;
+ assert.deepEqual(items.map(x=>x.kind).sort(),['offer','search']);
+ assert.deepEqual((await (await req('b','GET')).json()).items,[]);
+ await req('b','DELETE',{id:items[0].id});
+ assert.equal((await (await req('a','GET')).json()).items.length,2);
+ await req('a','DELETE',{id:items[0].id});
+ assert.equal((await (await req('a','GET')).json()).items.length,1);
+ for(let i=0;i<39;i++)assert.equal((await req('a','POST',{...search,query:'camera '+i})).status,200);
+ assert.equal((await req('a','POST',{...search,query:'new camera'})).status,409);
+ sqlite.close();
+});
