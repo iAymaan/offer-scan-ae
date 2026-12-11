@@ -26,7 +26,7 @@ node --test worker.test.mjs
 
 ## Discount codes and shopping tips
 
-**التخفيضات فقط** filters to variants with a higher, same-variant reference price listed by the retailer. That is not independent price history. Coupons are separate, show official terms where available, and are removed from display when outdated. Verify that the code applies to your cart at checkout. Contextual buying tips do not assert specifications or warranties for a specific listing.
+**التخفيضات فقط** filters to variants with a higher, same-variant reference price listed by the retailer. That is not independent price history. Search discount codes by retailer (Arabic or English) or code, and filter cashback separately from checkout discounts. Coupons are separate, show official terms where available, and are removed from display when outdated. Verify that the code applies to your cart at checkout. Contextual buying tips do not assert specifications or warranties for a specific listing.
 
 ## API
 

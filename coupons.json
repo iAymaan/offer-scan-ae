@@ -7,7 +7,7 @@
     "headline": "خصم ٢٠٪ حتى ٧٥ درهم",
     "terms": "أول طلب من تطبيق نمشي فقط. الحد الأدنى ١٠٠ درهم، على المنتجات المؤهلة، وبرقم هاتف موثّق من الخليج أو مصر.",
     "source": "https://help.namshi.com/portal/en/kb/articles/namshi-first-purchase-terms-conditions-18-7-2024",
-    "checkedAt": "2026-12-08T22:03:43Z",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
     "expiresAt": null
   },
   {
@@ -16,9 +16,141 @@
     "kind": "discount",
     "scope": "first_order",
     "headline": "خصم ٥٪ على أول طلب",
-    "terms": "المتجر بيعلن الكود لأول طلب. ما أعلنش في صفحة العرض عن حد أدنى أو تاريخ انتهاء؛ راجع تطبيقه عند الدفع.",
+    "terms": "المتجر معلن هالكود لأول طلب. الإعلان ما يحدد حد أدنى أو تاريخ انتهاء؛ تأكد إنه انطبق عند الدفع.",
     "source": "https://www.roverisland.com/products/cosrx-advanced-snail-96-mucin-power-essence",
-    "checkedAt": "2026-12-08T22:27:01Z",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "نون الإمارات",
+    "code": "HOME50",
+    "kind": "discount",
+    "scope": "selected",
+    "headline": "خصم إضافي ١٠٪",
+    "terms": "على منتجات البيت والمطبخ المؤهلة في حملة نون، مو كل المنتجات. شوف شروط العرض في السلة.",
+    "source": "https://www.noon.com/uae-en/home-kitchen-deals-page/",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "نون الإمارات",
+    "code": "BONANZA",
+    "kind": "discount",
+    "scope": "selected",
+    "headline": "خصم إضافي 20% على مستلزمات أطفال مختارة",
+    "terms": "على مستلزمات الأطفال اللي تظهر في حملة نون. راجع الأهلية والشروط في السلة.",
+    "source": "https://www.noon.com/uae-en/big-baby-bonanza/",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "نون الإمارات",
+    "code": "MUSIC10",
+    "kind": "discount",
+    "scope": "selected",
+    "headline": "خصم يصل إلى ١٠٠ درهم",
+    "terms": "على منتجات الموسيقى والوسائط المؤهلة. الحد الأدنى 50 درهم، وبحد أقصى 3 طلبات لكل عميل.",
+    "source": "https://www.noon.com/uae-en/noon-deals-ae/",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "نون الإمارات",
+    "code": "SAVE500",
+    "kind": "discount",
+    "scope": "selected",
+    "headline": "خصم ١٠٪ بحد أقصى ٥٠٠ درهم",
+    "terms": "على منتجات الرياضة واللياقة المؤهلة ضمن حملة نون، مو على كل المتجر.",
+    "source": "https://www.noon.com/uae-en/noon-deals-ae/",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "أزاديا الإمارات",
+    "code": "APPY",
+    "kind": "discount",
+    "scope": "first_order",
+    "headline": "خصم ٢٠٪ على أول طلب من التطبيق",
+    "terms": "على المنتجات بسعرها الكامل، من تطبيق أزاديا فقط.",
+    "source": "https://www.azadea.com/en/coupon-codes",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "أزاديا الإمارات",
+    "code": "First",
+    "kind": "discount",
+    "scope": "first_order",
+    "headline": "خصم ١٥٪ على أول طلب",
+    "terms": "على المنتجات بسعرها الكامل. هذا بديل لكود التطبيق، مو خصم إضافي فوقه.",
+    "source": "https://www.azadea.com/en/coupon-codes",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "سن آند ساند سبورتس",
+    "code": "APP20",
+    "kind": "discount",
+    "scope": "first_order",
+    "headline": "خصم ٢٠٪ بحد أقصى ٥٠ درهم",
+    "terms": "أول طلب من التطبيق بعد تسجيل الدخول. حد أدنى ١٠٠ درهم، على المنتجات بسعرها الكامل، ولمرة واحدة ومن دون جمعه مع عرض ثاني.",
+    "source": "https://en-ae.sssports.com/policy-terms-and-conditions.html",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "بلومينغديلز الإمارات",
+    "code": "APP15",
+    "kind": "discount",
+    "scope": "first_order",
+    "headline": "خصم ١٥٪ على أول طلب من التطبيق",
+    "terms": "على أول عملية شراء من التطبيق. راجع استثناءات الحملة وشوف الخصم في السلة قبل الدفع.",
+    "source": "https://bloomingdales.ae/oauth/checkout-payment-app.html",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "نون الإمارات",
+    "code": "LAPTOPS200",
+    "kind": "discount",
+    "scope": "selected",
+    "headline": "خصم يصل إلى 200 درهم على لابتوبات مختارة",
+    "terms": "على اللابتوبات المؤهلة ضمن صفحة عروض نون، مو على كل الموديلات.",
+    "source": "https://www.noon.com/uae-en/noon-deals-ae/",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "نون الإمارات",
+    "code": "GYM1500",
+    "kind": "discount",
+    "scope": "selected",
+    "headline": "خصم 1,500 درهم على معدات رياضية مختارة",
+    "terms": "على معدات النادي المنزلي المؤهلة ضمن الحملة. السعر والأهلية يتأكدون في السلة.",
+    "source": "https://www.noon.com/uae-en/noon-deals-ae/",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "نون الإمارات",
+    "code": "HOME250",
+    "kind": "cashback",
+    "scope": "selected",
+    "headline": "استرداد نقدي يصل إلى 250 درهم",
+    "terms": "على منتجات البيت والمطبخ المؤهلة: 30 درهم فوق 299، و100 درهم فوق 499، و250 درهم فوق 999. حتى 5 مرات لكل عميل.",
+    "source": "https://www.noon.com/uae-en/noon-deals-ae/",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
+    "expiresAt": null
+  },
+  {
+    "store": "نون الإمارات",
+    "code": "TOYS150",
+    "kind": "cashback",
+    "scope": "selected",
+    "headline": "استرداد نقدي يصل إلى 150 درهم على ألعاب مختارة",
+    "terms": "على الألعاب المؤهلة، حسب قيمة الطلب. هذا استرداد نقدي، مو خصم مباشر من الفاتورة.",
+    "source": "https://www.noon.com/uae-en/noon-deals-ae/",
+    "checkedAt": "2026-12-11T04:50:57.889Z",
     "expiresAt": null
   }
 ]

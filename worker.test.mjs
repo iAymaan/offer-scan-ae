@@ -230,3 +230,25 @@ test('member queries and exact offer references are private, editable and limite
  assert.equal((await req('a','POST',{...search,query:'new camera'})).status,409);
  sqlite.close();
 });
+
+test('coupon filters combine bilingual store and code matching with offer type',async()=>{
+ const page=await (await import('node:fs/promises')).readFile(new URL('./index.html',import.meta.url),'utf8');
+ const fn=names=>names.map(n=>page.match(new RegExp('function '+n+'\\([^\\n]*\\)(?:\\{[^\\n]*\\}\\n|\\{[\\s\\S]*?\\n\\})'))?.[0]).join('\n');
+ const context=(await import('node:vm')).createContext({});
+ const filter=(await import('node:vm')).runInContext(fn(['latinDigits','filterCoupons'])+'\nfilterCoupons',context);
+ const offers=[
+  {store:'نون الإمارات',code:'HOME250',kind:'cashback'},
+  {store:'نون الإمارات',code:'LAPTOPS200',kind:'discount'},
+  {store:'Namshi UAE',code:'FIRST',kind:'discount'}
+ ];
+ const ids=(q,k)=>Array.from(filter(offers,q,k),x=>x.code);
+ assert.deepEqual(ids('',''),['HOME250','LAPTOPS200','FIRST']);
+ assert.deepEqual(ids('noon','cashback'),['HOME250']);
+ assert.deepEqual(ids('نون laptops٢٠٠','discount'),['LAPTOPS200']);
+ assert.deepEqual(ids('نمشي first','discount'),['FIRST']);
+ assert.deepEqual(ids('noon','discount'),['LAPTOPS200']);
+ assert.deepEqual(ids('noon laptops200','cashback'),[]);
+ assert.deepEqual(ids('<script>',''),[]);
+ assert.match(page,/<label for="coupon-query">/);
+ assert.match(page,/<label for="coupon-kind">/);
+});
