@@ -252,3 +252,35 @@ test('coupon filters combine bilingual store and code matching with offer type',
  assert.match(page,/<label for="coupon-query">/);
  assert.match(page,/<label for="coupon-kind">/);
 });
+
+test('current price filter keeps checked snapshots by default, filters without refetch and explains an empty live subset', async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const vm=await import('node:vm');
+ const html=await readFile('index.html','utf8');
+ const body=html.slice(html.indexOf('let lastResult=null;'),html.indexOf('async function search(){'));
+ const make=(tag,text='',cl='')=>({tag,text,cl,hidden:false,children:[],append(...xs){this.children.push(...xs)},replaceChildren(...xs){this.children=xs},addEventListener(_,fn){this.change=fn}});
+ const ids=['source-filter','current-prices-only','search-actions','price-note','search-recovery'];
+ const els=Object.fromEntries(ids.map(id=>[id,make('div')]));
+ const results=make('div'),status={}, sourceList=make('ul'),saveSearch=make('button'),go={disabled:false};
+ const req={query:'iPhone 17 256GB',category:'electronics',onlyDiscounts:false};
+ const ctx={el:id=>els[id],marketLinks:()=>[],renderAdvice:()=>{},node:make,money:make,results,status,sourceList,saveSearch,go,q:{value:req.query},Intl,aed:new Intl.NumberFormat('en-AE'),canSave:false,lastSearch:null};
+ const render=vm.runInNewContext(body+'\nrender',ctx);
+ const common={checkedAt:'2026-12-12T03:00:00Z',store:'Example UAE',max:2,min:2};
+ const live={...common,title:'Current price',priceSource:'live'};
+ const snapshot={...common,title:'Earlier price',priceSource:'snapshot'};
+ render({offers:[snapshot,live],sources:[{name:'Example UAE',state:'ok',count:1}],sourceMode:'mixed',checkedAt:common.checkedAt},req);
+ assert.equal(els['source-filter'].hidden,false);
+ assert.equal(results.children.length,2);
+ els['current-prices-only'].checked=true;els['current-prices-only'].change();
+ assert.equal(results.children.length,1);
+ assert.ok(results.children[0].children.some(x=>x.text==='Current price'));
+ assert.match(status.textContent,/1 عرض/);
+ render({offers:[snapshot],sources:[{name:'Example UAE',state:'unavailable',count:0}],sourceMode:'snapshot',checkedAt:common.checkedAt},req);
+ assert.equal(results.children.length,0);
+ assert.equal(els['source-filter'].hidden,false);
+ assert.match(status.textContent,/شيل الفلتر/);
+ els['current-prices-only'].checked=false;els['current-prices-only'].change();
+ assert.equal(results.children.length,1);
+ assert.equal(ctx.lastSearch,req);
+ assert.match(html,/id="current-prices-only"/);
+});
